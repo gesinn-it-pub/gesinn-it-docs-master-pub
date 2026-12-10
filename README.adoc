@@ -264,7 +264,7 @@ Colons are illegal in file and folder names on Windows.
 
 | `fix`
 | Correct something existing
-| `code`, `test`, `lint`
+| `code`, `test`, `lint`, `knowledge`
 
 | `refactor`
 | Restructure without changing behaviour
@@ -296,6 +296,7 @@ Colons are illegal in file and folder names on Windows.
 | `dep`     | —  | —  | —  | —  | ✅ | —
 | `commit`  | —  | —  | —  | —  | —  | ✅
 | `release` | —  | —  | —  | —  | —  | ✅
+| `knowledge` | —  | ✅ | —  | —  | —  | —
 |===
 
 ==== Domain Notes
@@ -324,6 +325,11 @@ Documentation.
 `dep`::
 Dependency management.
 `update` is a pipeline: update manifest → install → `test:run` + `lint:run` → optional `commit:do` → optional `release:do`.
+
+`knowledge`::
+Where project knowledge is stored.
+`fix` = clean up legacy notes of the current project (agent memory, local notes, instruction files) and move them to the shared place they belong, after one approval for the batch.
+A new domain: it covers knowledge storage, not code or documentation content.
 
 `commit`::
 Commit authoring.
@@ -463,6 +469,7 @@ Invalid combinations (e.g. `code:write:php:nodejs`) are not instantiated.
 | `release:do:ansible`   | Prepare and execute a versioned release of an Ansible role consumed from a Git tag
 | `commit:do`            | Classify changes, compose and execute a Conventional Commit
 | `release:do`           | Prepare and execute a versioned release
+| `knowledge:fix`        | Clean up legacy notes of the current project and move them to the shared place they belong
 |===
 
 === Conventional Commits Mapping

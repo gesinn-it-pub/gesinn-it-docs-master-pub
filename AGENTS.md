@@ -59,7 +59,7 @@ and folder names on Windows.
 | Action | Meaning | Applicable domains |
 |----|----|----|
 | `write` | Author something new | `code`, `test`, `doc` |
-| `fix` | Correct something existing | `code`, `test`, `lint` |
+| `fix` | Correct something existing | `code`, `test`, `lint`, `knowledge` |
 | `refactor` | Restructure without changing behaviour | `code` |
 | `run` | Execute and report result | `test`, `lint` |
 | `update` | Upgrade to a newer version — pipeline with optional downstream steps | `dep` |
@@ -67,15 +67,16 @@ and folder names on Windows.
 
 ### Domain × Action Matrix
 
-| Domain    | `write` | `fix` | `refactor` | `run` | `update` | `do` |
-|-----------|---------|-------|------------|-------|----------|------|
-| `code`    | ✅      | ✅    | ✅         | —     | —        | —    |
-| `test`    | ✅      | ✅    | —          | ✅    | —        | —    |
-| `lint`    | —       | ✅    | —          | ✅    | —        | —    |
-| `doc`     | ✅      | —     | —          | —     | —        | —    |
-| `dep`     | —       | —     | —          | —     | ✅       | —    |
-| `commit`  | —       | —     | —          | —     | —        | ✅   |
-| `release` | —       | —     | —          | —     | —        | ✅   |
+| Domain      | `write` | `fix` | `refactor` | `run` | `update` | `do` |
+|-------------|---------|-------|------------|-------|----------|------|
+| `code`      | ✅      | ✅    | ✅         | —     | —        | —    |
+| `test`      | ✅      | ✅    | —          | ✅    | —        | —    |
+| `lint`      | —       | ✅    | —          | ✅    | —        | —    |
+| `doc`       | ✅      | —     | —          | —     | —        | —    |
+| `dep`       | —       | —     | —          | —     | ✅       | —    |
+| `commit`    | —       | —     | —          | —     | —        | ✅   |
+| `release`   | —       | —     | —          | —     | —        | ✅   |
+| `knowledge` | —       | ✅    | —          | —     | —        | —    |
 
 ### Domain Notes
 
@@ -100,6 +101,13 @@ Documentation. `write` = author or update documentation.
 Dependency management. `update` is a pipeline: update manifest → install
 → `test:run` + `lint:run` → optional `commit:do` → optional
 `release:do`.
+
+`knowledge`  
+Where project knowledge is stored. `fix` = clean up legacy notes of the
+current project (agent memory, local notes, instruction files) and move
+them to the shared place they belong, after one approval for the batch.
+A new domain: it covers knowledge storage, not code or documentation
+content.
 
 `commit`  
 Commit authoring. `do` = full cycle: classify changes, compose message
@@ -196,6 +204,7 @@ instantiated.
 | `release:do:ansible` | Prepare and execute a versioned release of an Ansible role consumed from a Git tag |
 | `commit:do` | Classify changes, compose and execute a Conventional Commit |
 | `release:do` | Prepare and execute a versioned release |
+| `knowledge:fix` | Clean up legacy notes of the current project and move them to the shared place they belong |
 
 ## Conventional Commits Mapping
 
