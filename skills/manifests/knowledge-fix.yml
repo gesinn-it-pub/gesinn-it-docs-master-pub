@@ -1,0 +1,13 @@
+skill: knowledge-fix
+description: >
+  Clean up legacy notes for the current project: go through the agent's memory
+  entries, local notes and repository-specific instruction files, classify each
+  item, and move it to the shared place it belongs (repository instructions,
+  shared snippet, issue) after one approval for the whole batch. Use when asked
+  to clean up or migrate notes or memory, before switching the agent's memory
+  off for a project, or when a session reports legacy items that need a full
+  pass. Scope is this project only; other projects and the machine are not
+  searched.
+references:
+  - universal/procedures/knowledge-storage.adoc
+  - universal/procedures/knowledge-fix.adoc

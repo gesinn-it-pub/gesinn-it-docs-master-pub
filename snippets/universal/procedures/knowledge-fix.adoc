@@ -1,0 +1,61 @@
+'''
+
+*Procedure — knowledge:fix*
+
+Clean up the knowledge that has piled up in places other than the shared ones,
+for _this project only_, and move it to where the knowledge-storage procedure
+says it belongs. The questions and the places come from that procedure; this
+one only says how to work through a whole project.
+
+*Scope.* Everything that belongs to the project the session runs in:
+
+* the agent's memory entries for this project,
+* local notes and handover files that belong to this repository,
+* the repository-specific instruction files (`99-custom` / `AGENTS-source.adoc`).
+
+Not in scope: other projects, other checkouts of the same repository, the
+user's global instructions, other users' notes, or a search of the whole
+machine. Knowledge found here that belongs elsewhere is only proposed (issue,
+PR, snippet), never edited there.
+
+*Steps.*
+
+. *Inventory.* List every item in scope: where it is, what it says in one line,
+  and when it was written if that is known. If the location of the memory
+  entries is not clear, ask the user instead of searching.
+. *Classify.* Run each item through the questions of the knowledge-storage
+  procedure, in order. Do not judge from the text alone:
+** For "can it be looked up" and "is it already written down", actually check
+   the code, the skills and the instruction files, and name the place where it
+   was found.
+** An item that contradicts a skill or the repository instructions is stale:
+   the skill wins.
+** An item that mixes several kinds of knowledge is split, one target per part.
+. *Propose one batch.* Present a single table with one row per item: the item,
+  the question that decided, the target place, and the action (drop, move,
+  propose, keep). Add the items that stay unchanged (purely personal, row 6).
+  Ask for one approval for the whole batch; the user may strike single rows.
+. *Apply the approved rows.* For each row:
+** *Move* the content to the target and check that it is there. Shorten or
+   reword only what the move requires; do not improve the content on the way.
+** *Propose* when the target is a shared repository or an issue: write the
+   draft (snippet text, issue body) and hand it over. Create the issue or open
+   the PR only on the user's instruction.
+** *Drop* an item only after the place that already holds it has been named.
+** *Remove the old copy last*, after the new place holds the content: delete
+   the note or memory entry and its line in the memory index.
+. *Report.* Use the report block of the knowledge-storage procedure, one line
+  per item, and state how many items are left in each place. If nothing is left
+  in the agent's memory for this project, say so; it can then be switched off
+  for the project, which is the user's decision.
+
+*Rules.*
+
+* Nothing is deleted or moved before the batch is approved, and nothing is
+  deleted before its content is safe in the new place.
+* If an item cannot be classified with certainty, it goes into the batch as a
+  question, not as a guess.
+* Do not read the contents of other projects' notes, even if they are
+  reachable; note only that the project exists if the user asks.
+* The skill ends when the table is worked through or the user stops it. It does
+  not start a second round on its own.
