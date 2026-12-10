@@ -44,6 +44,20 @@ DOCSM_MANIFESTS_DIR = os.path.join(
 )
 
 
+def extra_platforms(manifests_dir):
+    """Platform qualifiers listed one per line in <manifests_dir>/.platforms.
+
+    A layer on top of this repository (e.g. an internal one) keeps its own
+    qualifiers there instead of in the --platforms default; the build merges
+    them, so the test has to as well.
+    """
+    path = os.path.join(manifests_dir, ".platforms")
+    if not os.path.isfile(path):
+        return []
+    with open(path) as f:
+        return [line.strip() for line in f if line.strip()]
+
+
 def manifest_names(manifests_dir):
     return sorted(
         os.path.splitext(os.path.basename(f))[0]
@@ -145,6 +159,7 @@ class TestPlatformsListCoversRealManifests(unittest.TestCase):
         if not names:
             self.skipTest(f"no manifests found under {manifests_dir}")
 
+        platforms = DEFAULT_PLATFORMS + extra_platforms(manifests_dir)
         unrecognised = []
         for name in names:
             # A manifest name with more than 2 hyphen segments beyond
@@ -152,14 +167,16 @@ class TestPlatformsListCoversRealManifests(unittest.TestCase):
             segments = name.split("-")
             if len(segments) <= 2:
                 continue  # domain-action only, no qualifier expected
-            if platform_qualifier(name, DEFAULT_PLATFORMS) is None:
+            if platform_qualifier(name, platforms) is None:
                 unrecognised.append(name)
 
         self.assertEqual(
             unrecognised, [],
             f"Manifest name(s) with an apparent platform/language suffix not "
-            f"covered by build-skills.py's --platforms default: {unrecognised}. "
-            f"Add the new qualifier to the --platforms default list."
+            f"covered by build-skills.py's --platforms default or by "
+            f"{manifests_dir}/.platforms: {unrecognised}. "
+            f"Add the new qualifier to the --platforms default list (public "
+            f"platforms) or to that .platforms file (layer-specific ones)."
         )
 
     def test_docsmp_manifests(self):
