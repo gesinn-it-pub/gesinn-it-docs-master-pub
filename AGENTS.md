@@ -610,6 +610,95 @@ written as plain AsciiDoc bold (not inside backticks). When referencing
 these titles in prose, use the inline passthrough `*...*` rather than
 wrapping in backtick monospace.
 
+# Knowledge Storage
+
+**Procedure — Knowledge Storage**
+
+Knowledge that is worth keeping is kept in a shared, versioned place.
+Not in the agent’s own memory or notes, and not in files outside the
+repository. Such notes are visible to one person only, are never
+reviewed, go stale, and end up contradicting the skills and the
+repository instructions. This procedure decides *where* a piece of
+knowledge goes, or that it goes nowhere. Writing it down in the right
+form is the job of the skill for that place.
+
+Go through the questions in order; the first one that decides ends the
+check.
+
+| Question | Answer → what happens |
+|----|----|
+| 1\. Can it be looked up in the code, a skill, the repository or the original source? | yes → do not store it; look it up when needed |
+| 2\. Is it already written down in a shared place? | yes → do not store it again; link to it |
+| 3\. Does it apply to this repository only (quirk, mechanism, local rule)? | yes → the repository-specific instructions (`99-custom` / `AGENTS-source.adoc`) |
+| 4\. Does it apply to several repositories or a whole platform? | yes → a snippet in the shared documentation framework; propose it as an issue or PR |
+| 5\. Is it open work, a decision or the reason behind one? | yes → a GitHub issue |
+| 6\. Is it a purely personal preference of the user (language, tone)? | yes → the user’s own global instructions, only on the user’s explicit request |
+| None of the above | keep it in this session only and say so |
+
+Rules:
+
+- The agent’s memory feature is not used for any of this.
+
+- Nothing is written to a shared place without the user’s instruction.
+  "Remember this" means: name the place from the table and propose the
+  change; apply it once the user agrees.
+
+- The skills and the repository instructions always win. If a stored
+  note contradicts them, follow the skill and report the stale note. Do
+  not edit notes to match.
+
+- If it is unclear which place applies, ask.
+
+- Temporary working files (handovers, scratch results) live outside the
+  repository, are never relied on in a later session, and are deleted
+  when the work is done.
+
+**Report.** Nothing is stored silently. Report only when something was
+stored, proposed or found; a session without any of these gets no report
+and no mention of this procedure.
+
+    ## Knowledge
+    - Stored: <what> → <place>
+    - Proposed: <what> → <place> (<issue/PR, if any>)
+    - Not stored: <what> – <reason: looked up / already documented>
+    - Session only: <what>
+    - Found: <legacy item> – <problem> → <proposed fix>
+
+Never answer with "I’ll remember that" without naming the place.
+
+**Legacy and violations.** The procedure applies to what already exists,
+not only to new knowledge. Checking it runs along with every session, at
+no extra cost:
+
+- Look at what is already in front of you: entries of the agent’s memory
+  that are loaded into the session, notes and instruction files you read
+  for the task, and the shared files the task touches.
+
+- Run each item that holds project knowledge through the questions of
+  the table. An item is a legacy item if it fails one: it can be looked
+  up, it is already documented, it contradicts a skill or the repository
+  instructions, it sits in the wrong place, or it exists twice.
+
+- Report legacy items in the `Found:` line of the report, once per
+  session, with the failed question and a proposed fix. Ask for one
+  approval for the whole batch, not one per item.
+
+- Correct them once the user approves: move or propose each item to the
+  place that results, and remove the old copy only after the new place
+  holds it. A correction in a shared repository goes in as proposed
+  above.
+
+Do not search for legacy items beyond this project: no scan of other
+projects, other checkouts of the same repository, or the whole machine.
+A full pass over everything that belongs to this project (all of its
+memory entries, local notes and instruction files) is done by a
+dedicated cleanup procedure, on request. If the check along the way
+would need more than a quick look (many entries, unclear ownership), do
+not start it; report that a cleanup is needed.
+
+An item the user explicitly wants to keep (row 6) is left as it is and
+is not reported again in the same session.
+
 # Commit Convention
 
 ## Conventional Commits Policy
