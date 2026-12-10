@@ -44,6 +44,8 @@ include::../../snippets/mediawiki/execution/run-tests-npm.adoc[]
 
 include::../../snippets/mediawiki/execution/run-pre-commit.adoc[]
 
+include::../../sections/universal/knowledge-storage-policy.adoc[]
+
 == Commit Convention
 
 include::../../sections/universal/conventional-commits-policy.adoc[leveloffset=+1]

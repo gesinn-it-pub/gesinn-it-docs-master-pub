@@ -32,6 +32,8 @@ include::../../snippets/nodejs/execution/publish.adoc[]
 
 include::../../snippets/universal/procedures/release.adoc[]
 
+include::../../sections/universal/knowledge-storage-policy.adoc[]
+
 == Versioning
 
 include::../../sections/universal/semver-policy.adoc[]

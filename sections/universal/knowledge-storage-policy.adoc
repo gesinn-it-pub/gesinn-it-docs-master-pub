@@ -1,0 +1,3 @@
+== Knowledge Storage
+
+include::../../snippets/universal/procedures/knowledge-storage.adoc[]

@@ -24,6 +24,8 @@ ifdef::with_docker[]
 include::../../snippets/universal/conventions/docker.adoc[]
 endif::[]
 
+include::../../sections/universal/knowledge-storage-policy.adoc[]
+
 == Commit Convention
 
 include::../../sections/universal/conventional-commits-policy.adoc[]
