@@ -41,6 +41,8 @@ You need:
 * `DEFAULT_BRANCH` — typically `master` or `main`
 * Whether the extension uses JS tests (check for +package.json+ / +Gruntfile.js+)
 * Whether Phan is configured (check for +.phan/+ directory)
+* Which matrix row carries `coverage: true` in an existing `ci.yml`, and
+  whether it is the coverage leg defined in Step 7
 
 == Step 1: Add the DCI submodule
 
@@ -162,7 +164,7 @@ PageForms, and SemanticDependencyUpdater):
 `composer test` and `composer test-coverage`. It takes well under a second.
 Defining a standalone `minus-x` script is not enough: if nothing in `test`
 calls it, CI never checks the file modes. Repos that group their checks in an
-`analyze` script (for example `@lint`, `@phpcs`, `@phan`) keep that layout and
+`analyze` script (for example `@lint`, `@phpcs`) keep that layout and
 add `@minus-x` to it, next to `@lint`. If minus-x fails, fix the file modes
 rather than dropping the check.
 
@@ -416,11 +418,18 @@ jobs:
           slug: <GITHUB_ORG_REPO>
           files: build/coverage/php/coverage.xml
           disable_search: true
+
+      # Only if .phan/ exists (Step 8d). Keep it after the upload step.
+      - name: Run Phan
+        if: matrix.coverage == true
+        run: make composer-phan
 ----
 
 Key points when creating or reviewing this file:
 
 * `runs-on: ubuntu-latest` — not `ubuntu-22.04` (stays evergreen)
+* Exactly one matrix row carries `coverage: true`, chosen by the rules in
+  "The coverage leg" below. Coverage and Phan both run on that row only.
 * `submodules: recursive` in the checkout step — required for the `build/`
   submodule; no separate "Update submodules" step needed
 * `mkdir -p build/coverage` before `make ci-coverage` — DCI's bind mount
@@ -435,6 +444,34 @@ Key points when creating or reviewing this file:
   uploading unrelated XML files (e.g. from node_modules or vendor)
 * Do *not* set `NODE_JS` in the workflow env; it is controlled in the
   Makefile and activated by DCI when needed
+
+=== The coverage leg
+
+This is the single definition; Step 8d and the Phan conventions refer to it.
+It applies to every repository, with or without Phan.
+
+Exactly one matrix row carries `coverage: true`. Pick it in this order:
+
+. Take the legs that are not `experimental`.
+. Among them take the legs whose `mediawiki_version` is an LTS release (table
+  below). Of these, the highest `mediawiki_version` is the coverage leg.
+. If no leg is an LTS release, the highest non-experimental leg is the
+  coverage leg.
+
+[cols="1,3"]
+|===
+| LTS release | Note
+
+| 1.39 | older LTS
+| 1.43 | LTS
+| 1.47 | LTS (new)
+|===
+
+The table is the only place that says which releases are LTS. When MediaWiki
+declares a new LTS release, add it here — nowhere else.
+
+Every other leg is a plain test leg: no coverage, no Phan. A newer LTS leg
+takes over as soon as the matrix contains it.
 
 == Step 8: Detect and apply repo-specific configuration
 
@@ -546,23 +583,41 @@ If set, carry them into the `env:` block of `ci.yml` as well:
 test -d .phan && echo "configured" || echo "not configured"
 ----
 
-If `.phan/` exists, add a dedicated Phan step on the coverage matrix row,
-*after* the coverage step. Phan runs only on the coverage row to avoid
-baseline mismatches across MW versions. Do *not* add `phan` to the
-`composer test` script — it must be a separate step so failures are
-visible independently.
+If `.phan/` exists, add a dedicated Phan step on the coverage leg (see "The
+coverage leg" in Step 7) *after* the coverage upload step. Phan runs on that
+leg only: its stub set differs per MediaWiki version, so a single baseline
+cannot fit every leg. Phan is a separate CI step — never part of the
+`composer test` script or of `analyze` (which `test` includes) — so that a
+Phan failure is attributable to Phan.
 
-[source,yaml]
+Place the step after the coverage step: `make composer-phan` needs the wiki
+container, which `make ci-coverage` starts via `make install` and leaves
+running. Do not prefix the step with `make install` — that destroys and
+rebuilds the stack.
+
+*Audit an existing repository.* Check these and report every deviation in the
+findings summary:
+
+[source,bash]
 ----
-      - name: Run Phan
-        if: matrix.coverage == true
-        run: make composer-phan
-        env:
-          MW_VERSION: ${{ matrix.mediawiki_version }}
-          PHP_VERSION: ${{ matrix.php_version }}
+grep -n -i phan composer.json        # @phan inside analyze / test?
+grep -n -B1 -A6 'coverage: true' .github/workflows/ci.yml
 ----
 
-Pass the same version variables used in the coverage step.
+* `@phan` in `analyze`, `test` or `test-coverage` → remove it there; the CI
+  step runs it.
+* No Phan step, or the step is not conditioned on `matrix.coverage == true`
+  → add or fix it.
+* No `coverage: true` row, or more than one → a missing row silently skips
+  Phan; treat it as a defect.
+* The `coverage: true` row is not the coverage leg → move it to the coverage
+  leg and regenerate `.phan/baseline.php` there
+  (`make composer-phan-update-baseline`) in the same commit. The same applies
+  whenever the coverage leg changes.
+
+The step itself is shown in the `ci.yml` example in Step 7. The job-level
+`env` already provides the version variables, so the step needs no `env`
+block of its own.
 
 ==== Make dependency extensions visible to Phan
 
@@ -641,7 +696,7 @@ changes what Phan analyses, which invalidates the existing
   not accessible via a bind mount).
 . Generate the baseline on *exactly* the MW/PHP/SMW (and other
   dependency) version combination that `ci-coverage`/Phan actually runs
-  on in `ci.yml` — the baseline is matrix-row-specific. A baseline
+  on in `ci.yml` (the coverage leg) — the baseline is matrix-row-specific. A baseline
   generated against a different version combination will cause CI to
   report spurious new findings (or miss real ones) the next time it
   runs against the pinned matrix row.

@@ -6,6 +6,11 @@ ifdef::phan[]
 Tooling: https://github.com/phan/phan[Phan] with https://github.com/wikimedia/mediawiki-phan-config[mediawiki-phan-config].
 Run locally: `make composer-phan` (or `make dev-test`).
 
+*Where Phan runs in CI*
+
+Phan runs as its own CI step, never as part of `analyze` or `test`.
+The platform's CI procedure defines on which job it runs.
+
 *Setup*
 
 Add the Phan script to `composer.json`:
