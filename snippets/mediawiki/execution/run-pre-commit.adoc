@@ -11,13 +11,21 @@ Run the pre-commit gate before every commit:
 make ci
 ----
 ifdef::phan[]
-For interactive use (volume-mounted extension, no container rebuild), use the faster pre-commit gate:
+For interactive use (volume-mounted extension, no container rebuild), use the faster pre-commit gate if the extension Makefile defines it:
 
 [source,console]
 ----
 make dev-test
 ----
 
-+dev-test+ runs: lint → PHPCS → Phan → PHPUnit — without destroying Docker volumes.
++dev-test+ runs: lint → PHPCS → PHPUnit — without destroying Docker volumes.
 Reserve `make ci` for the full pipeline verification.
+
+Neither `make ci` nor +dev-test+ runs Phan. Phan runs as its own CI step on the coverage leg only, because its baseline is specific to that leg.
+Run it locally before pushing PHP changes:
+
+[source,console]
+----
+make composer-phan
+----
 endif::phan[]
