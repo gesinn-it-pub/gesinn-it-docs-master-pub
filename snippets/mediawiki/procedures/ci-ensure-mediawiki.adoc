@@ -43,6 +43,10 @@ You need:
 * Whether Phan is configured (check for +.phan/+ directory)
 * Which matrix row carries `coverage: true` in an existing `ci.yml`, and
   whether it is the coverage leg defined in Step 7
+* Whether the repository is private (e.g.
+  `gh repo view <GITHUB_ORG_REPO> --json isPrivate`). Codecov is used for
+  public repositories only; see "Private repositories" in Step 7. If the
+  visibility cannot be determined, ask the user.
 
 == Step 1: Add the DCI submodule
 
@@ -410,6 +414,7 @@ jobs:
         run: mkdir -p build/coverage && make ci-coverage
         if: matrix.coverage == true
 
+      # Public repositories only; omit for private repositories (see below).
       - name: Upload coverage
         if: matrix.coverage == true
         uses: codecov/codecov-action@v7
@@ -419,7 +424,7 @@ jobs:
           files: build/coverage/php/coverage.xml
           disable_search: true
 
-      # Only if .phan/ exists (Step 8d). Keep it after the upload step.
+      # Only if .phan/ exists (Step 8d). Keep it after the upload step, if any.
       - name: Run Phan
         if: matrix.coverage == true
         run: make composer-phan
@@ -444,6 +449,17 @@ Key points when creating or reviewing this file:
   uploading unrelated XML files (e.g. from node_modules or vendor)
 * Do *not* set `NODE_JS` in the workflow env; it is controlled in the
   Makefile and activated by DCI when needed
+
+=== Private repositories
+
+Codecov is not used for private repositories. For a private repository:
+
+* omit the "Upload coverage" step from `ci.yml`; the coverage leg still
+  runs `make ci-coverage` (and Phan, if configured) as described above
+* do not create `codecov.yml` and skip Step 9
+* do not report the missing upload step or `codecov.yml` as a deviation
+
+A repository that is public uses the full workflow including Codecov.
 
 === The coverage leg
 
@@ -584,7 +600,8 @@ test -d .phan && echo "configured" || echo "not configured"
 ----
 
 If `.phan/` exists, add a dedicated Phan step on the coverage leg (see "The
-coverage leg" in Step 7) *after* the coverage upload step. Phan runs on that
+coverage leg" in Step 7) *after* the coverage upload step (or directly after the coverage step if
+the repository is private and has no upload step). Phan runs on that
 leg only: its stub set differs per MediaWiki version, so a single baseline
 cannot fit every leg. Phan is a separate CI step — never part of the
 `composer test` script or of `analyze` (which `test` includes) — so that a
@@ -730,6 +747,9 @@ If the user requests adjustments, revise the plan and present it again
 before proceeding.
 
 == Step 9: Activate Codecov
+
+Skip this step for private repositories (see "Private repositories" in
+Step 7).
 
 === 9a: Create codecov.yml
 

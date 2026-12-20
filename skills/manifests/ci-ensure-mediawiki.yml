@@ -6,7 +6,7 @@ description: >
   Makefile, composer/npm scripts, phpunit.xml.dist, and ci.yml from scratch or
   repairs an existing setup. Idempotent: safe to run on repos already configured.
   Also checks for repo-specific deviations (custom extensions, Phan, etc.) and
-  guides through Codecov activation.
+  guides through Codecov activation (public repositories only).
 references:
   - mediawiki/procedures/ci-ensure-mediawiki.adoc
   - universal/conventions/general.adoc

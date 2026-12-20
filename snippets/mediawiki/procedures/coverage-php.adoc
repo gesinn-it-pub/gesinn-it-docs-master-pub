@@ -16,7 +16,10 @@ The coverage output is mounted from the container to the host and is available a
 `build/coverage/php/` after the run:
 
 * `build/coverage/php/index.html` — browsable HTML report
-* `build/coverage/php/coverage.xml` — Clover XML (used by Codecov)
+* `build/coverage/php/coverage.xml` — Clover XML; CI uploads it to Codecov
+  for public repositories only. Private repositories do not use Codecov:
+  the file is produced and used locally, and is never uploaded to an
+  external service.
 
 To analyse coverage for a *specific file*, bash into the running container after
 the `make install` step and run PHPUnit directly with `--coverage-clover` and a
