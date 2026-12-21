@@ -1097,3 +1097,22 @@ rotated out of `CHANGELOG.md` into a dedicated archive file:
     fi
     GH_TOKEN="$token" gh release create X.Y.Z --title "X.Y.Z" --notes "<approved changelog section>"
     ```
+
+13. Verify the published artifacts. A green publish run is not proof
+    that the right thing was published. Wait for the publish run to
+    finish, then check that every published artifact carries the new
+    version, the one from the tag:
+
+    - package: the registry reports it (for example
+      `npm view <package> version`);
+
+    - container image: the version reported by the image itself (for
+      example `--version` or its label), not only the tag it was pushed
+      under; a tag such as `latest` points to the same digest as the
+      version tag;
+
+    - every job of the publish workflow builds the tagged commit, not
+      whatever happens to be on the runner.
+
+      If an artifact differs, do not move the tag. Fix the cause and
+      publish the next patch version.
